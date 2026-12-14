@@ -592,8 +592,12 @@
         indCounts[j.industry] = (indCounts[j.industry] || 0) + 1;
       });
 
-      const years = Object.keys(yearCounts).map(Number).sort((a, b) => b - a);
-      const hist2123Count = rawJobs.filter((j) => j.year >= 2021 && j.year <= 2023).length;
+      const years = [];
+      const minYr = Math.min(2021, ...Object.keys(yearCounts).map(Number));
+      const maxYr = Math.max(2026, ...Object.keys(yearCounts).map(Number));
+      for (let y = maxYr; y >= minYr; y--) {
+        years.push(y);
+      }
       const industries = Object.keys(indCounts).sort((a, b) => {
         if (a === 'Other / Unspecified') return 1;
         if (b === 'Other / Unspecified') return -1;
@@ -605,11 +609,8 @@
       const cats = [...new Set(SKILL_TAXONOMY.map(([c]) => c))];
 
       const yearOptions = [`<option value="ALL">All Years (${rawJobs.length.toLocaleString()})</option>`];
-      if (hist2123Count > 0) {
-        yearOptions.push(`<option value="2021-2023">2021–2023 (${hist2123Count.toLocaleString()})</option>`);
-      }
       years.forEach((y) => {
-        yearOptions.push(`<option value="${y}">${y} (${yearCounts[y].toLocaleString()})</option>`);
+        yearOptions.push(`<option value="${y}">${y} (${(yearCounts[y] || 0).toLocaleString()})</option>`);
       });
 
       yearSelect.innerHTML = yearOptions.join('');
@@ -639,13 +640,7 @@
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
 
       return rawJobs.filter((j) => {
-        if (includeYear && yearVal !== 'ALL') {
-          if (yearVal === '2021-2023') {
-            if (j.year < 2021 || j.year > 2023) return false;
-          } else if (String(j.year) !== yearVal) {
-            return false;
-          }
-        }
+        if (includeYear && yearVal !== 'ALL' && String(j.year) !== yearVal) return false;
         if (indVal !== 'ALL' && j.industry !== indVal) return false;
         if (siteVal !== 'ALL' && j.site !== siteVal) return false;
         if (senVal !== 'ALL' && j.seniority !== senVal) return false;
