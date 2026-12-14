@@ -27,6 +27,8 @@ Example usage:
 from __future__ import annotations
 
 import argparse
+import base64
+import gzip
 import hashlib
 import inspect
 import json
@@ -738,6 +740,30 @@ def export_combined_csv(db_path: Path, export_dir: Path, min_year: int | None = 
     )
     out_js.write_text(js_payload, encoding="utf-8")
     logger.info("Exported offline JS bundle (%d rows) to %s", len(df), out_js)
+
+    dashboard_path = Path(__file__).resolve().parent / "ds_job_market_dashboard.html"
+    if dashboard_path.exists():
+        dash_html = dashboard_path.read_text(encoding="utf-8")
+        embed_pattern = re.compile(
+            r'<script\s+id="embeddedJobsGz"\s+type="text/plain"\s+data-filename="[^"]*">[^<]*</script>'
+        )
+        if embed_pattern.search(dash_html):
+            raw_json_bytes = json.dumps(
+                records, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+            ).encode("utf-8")
+            gz_b64 = base64.b64encode(gzip.compress(raw_json_bytes, compresslevel=9)).decode("ascii")
+            replacement = (
+                f'<script id="embeddedJobsGz" type="text/plain" data-filename="{out_csv.name}">'
+                f"{gz_b64}</script>"
+            )
+            dash_html = embed_pattern.sub(lambda _: replacement, dash_html, count=1)
+            dashboard_path.write_text(dash_html, encoding="utf-8")
+            logger.info(
+                "Embedded gzipped snapshot (%d rows, %.1f KB) into %s",
+                len(df),
+                len(gz_b64) / 1024,
+                dashboard_path.name,
+            )
     return out_csv
 
 
