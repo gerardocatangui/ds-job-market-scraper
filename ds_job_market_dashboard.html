@@ -1017,11 +1017,32 @@
     // =========================================================================
     // 5. CSV Import & Export Handlers
     // =========================================================================
+    function loadCSVText(csvText, sourceLabel) {
+      const parsed = parseCSV(String(csvText || ''));
+      if (!parsed.length) {
+        return false;
+      }
+      if (!('title' in parsed[0]) && !('description' in parsed[0])) {
+        return false;
+      }
+      rawJobs = enrichJobs(parsed);
+      isSampleMode = false;
+      selectedWorkstream = null;
+      document.getElementById('dataBadge').textContent = `${sourceLabel} (${rawJobs.length})`;
+      document.getElementById('dataBadge').className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800';
+      document.getElementById('resetSampleBtn').classList.remove('hidden');
+      populateFilterOptions();
+      updateWorkstreamBanner();
+      renderAll();
+      return true;
+    }
+
     function loadCSVFile(file) {
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
-        const parsed = parseCSV(String(e.target.result || ''));
+        const text = String(e.target.result || '');
+        const parsed = parseCSV(text);
         if (!parsed.length) {
           showToast('Could not parse any rows from that CSV file.', 'error');
           return;
@@ -1030,15 +1051,7 @@
           showToast('Please upload a raw ds_jobs_*.csv export containing title and description columns.', 'error');
           return;
         }
-        rawJobs = enrichJobs(parsed);
-        isSampleMode = false;
-        selectedWorkstream = null;
-        document.getElementById('dataBadge').textContent = `Uploaded: ${file.name} (${rawJobs.length})`;
-        document.getElementById('dataBadge').className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800';
-        document.getElementById('resetSampleBtn').classList.remove('hidden');
-        populateFilterOptions();
-        updateWorkstreamBanner();
-        renderAll();
+        loadCSVText(text, `Uploaded: ${file.name}`);
         showToast(`Loaded ${rawJobs.length} job postings from ${file.name}.`, 'success');
       };
       reader.readAsText(file);
@@ -1158,7 +1171,23 @@
       document.getElementById('toastBanner').classList.add('hidden');
     });
 
-    window.addEventListener('DOMContentLoaded', initSample);
+    async function initDashboard() {
+      const csvPath = 'data/snapshots/ds_jobs_combined_20261214.csv';
+      try {
+        const resp = await fetch(csvPath);
+        if (resp.ok) {
+          const text = await resp.text();
+          if (loadCSVText(text, 'Live DB: ds_jobs_combined_20261214.csv')) {
+            return;
+          }
+        }
+      } catch (err) {
+        // Fallback to embedded sample data when opened locally over file://
+      }
+      initSample();
+    }
+
+    window.addEventListener('DOMContentLoaded', initDashboard);
   </script>
 </body>
 </html>

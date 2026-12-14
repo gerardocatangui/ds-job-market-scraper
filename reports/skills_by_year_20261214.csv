@@ -1,4 +1,88 @@
 year,category,skill,mentions,share_pct,year_total
+2021,Languages,SQL,34,56.7,60
+2021,Languages,Python,21,35.0,60
+2021,BI & Visualization,Excel,20,33.3,60
+2021,BI & Visualization,Power BI,14,23.3,60
+2021,BI & Visualization,Tableau,14,23.3,60
+2021,Data Engineering & Warehouses,ETL / Data Pipelines,13,21.7,60
+2021,Languages,R,9,15.0,60
+2021,Languages,Java,7,11.7,60
+2021,Languages,Scala,5,8.3,60
+2021,Cloud & MLOps,AWS,4,6.7,60
+2021,Cloud & MLOps,Azure,4,6.7,60
+2021,Data Engineering & Warehouses,Spark / PySpark,4,6.7,60
+2021,ML & Statistical Modeling,NLP,3,5.0,60
+2021,Data Engineering & Warehouses,Databricks,2,3.3,60
+2021,Cloud & MLOps,GCP,2,3.3,60
+2021,ML & Statistical Modeling,PyTorch,2,3.3,60
+2021,ML & Statistical Modeling,TensorFlow / Keras,2,3.3,60
+2021,ML & Statistical Modeling,Time Series / Forecasting,2,3.3,60
+2021,ML & Statistical Modeling,A/B Testing / Experimentation,1,1.7,60
+2021,Languages,C++,1,1.7,60
+2021,Cloud & MLOps,FastAPI / APIs,1,1.7,60
+2021,Cloud & MLOps,Kubernetes,1,1.7,60
+2021,BI & Visualization,Looker,1,1.7,60
+2021,Data Engineering & Warehouses,Snowflake,1,1.7,60
+2021,GenAI & LLMs,AI Agents,0,0.0,60
+2021,Data Engineering & Warehouses,Airflow,0,0.0,60
+2021,Languages,Bash / Shell,0,0.0,60
+2021,Data Engineering & Warehouses,BigQuery,0,0.0,60
+2021,ML & Statistical Modeling,Computer Vision,0,0.0,60
+2021,Cloud & MLOps,Docker,0,0.0,60
+2021,GenAI & LLMs,Fine-Tuning / Prompt Eng.,0,0.0,60
+2021,Cloud & MLOps,Git / CI-CD,0,0.0,60
+2021,GenAI & LLMs,Hugging Face,0,0.0,60
+2021,Data Engineering & Warehouses,Kafka,0,0.0,60
+2021,GenAI & LLMs,LLMs / Generative AI,0,0.0,60
+2021,GenAI & LLMs,LangChain / LlamaIndex,0,0.0,60
+2021,Cloud & MLOps,MLOps / MLflow,0,0.0,60
+2021,GenAI & LLMs,RAG,0,0.0,60
+2021,ML & Statistical Modeling,Scikit-learn,0,0.0,60
+2021,GenAI & LLMs,Vector Databases,0,0.0,60
+2021,ML & Statistical Modeling,XGBoost / LightGBM,0,0.0,60
+2021,Data Engineering & Warehouses,dbt,0,0.0,60
+2023,Languages,SQL,1919,54.6,4157
+2023,BI & Visualization,Excel,1757,50.0,4157
+2023,Languages,Python,1326,37.7,4157
+2023,BI & Visualization,Tableau,963,27.4,4157
+2023,BI & Visualization,Power BI,907,25.8,4157
+2023,Languages,R,681,19.4,4157
+2023,Cloud & MLOps,Azure,264,7.5,4157
+2023,Cloud & MLOps,AWS,244,6.9,4157
+2023,Data Engineering & Warehouses,Spark / PySpark,189,5.4,4157
+2023,Languages,Java,165,4.7,4157
+2023,Data Engineering & Warehouses,Snowflake,144,4.1,4157
+2023,ML & Statistical Modeling,TensorFlow / Keras,129,3.7,4157
+2023,BI & Visualization,Looker,126,3.6,4157
+2023,Cloud & MLOps,Git / CI-CD,124,3.5,4157
+2023,ML & Statistical Modeling,PyTorch,97,2.8,4157
+2023,Data Engineering & Warehouses,BigQuery,90,2.6,4157
+2023,Languages,Scala,78,2.2,4157
+2023,Data Engineering & Warehouses,Databricks,77,2.2,4157
+2023,ML & Statistical Modeling,Scikit-learn,76,2.2,4157
+2023,Cloud & MLOps,GCP,75,2.1,4157
+2023,Languages,C++,60,1.7,4157
+2023,Data Engineering & Warehouses,Airflow,43,1.2,4157
+2023,Cloud & MLOps,Docker,36,1.0,4157
+2023,Data Engineering & Warehouses,Kafka,25,0.7,4157
+2023,Cloud & MLOps,Kubernetes,24,0.7,4157
+2023,Cloud & MLOps,FastAPI / APIs,12,0.3,4157
+2023,Languages,Bash / Shell,6,0.2,4157
+2023,ML & Statistical Modeling,Computer Vision,4,0.1,4157
+2023,GenAI & LLMs,Hugging Face,3,0.1,4157
+2023,GenAI & LLMs,LLMs / Generative AI,1,0.0,4157
+2023,ML & Statistical Modeling,NLP,1,0.0,4157
+2023,ML & Statistical Modeling,A/B Testing / Experimentation,0,0.0,4157
+2023,GenAI & LLMs,AI Agents,0,0.0,4157
+2023,Data Engineering & Warehouses,ETL / Data Pipelines,0,0.0,4157
+2023,GenAI & LLMs,Fine-Tuning / Prompt Eng.,0,0.0,4157
+2023,GenAI & LLMs,LangChain / LlamaIndex,0,0.0,4157
+2023,Cloud & MLOps,MLOps / MLflow,0,0.0,4157
+2023,GenAI & LLMs,RAG,0,0.0,4157
+2023,ML & Statistical Modeling,Time Series / Forecasting,0,0.0,4157
+2023,GenAI & LLMs,Vector Databases,0,0.0,4157
+2023,ML & Statistical Modeling,XGBoost / LightGBM,0,0.0,4157
+2023,Data Engineering & Warehouses,dbt,0,0.0,4157
 2026,Languages,Python,102,25.6,471
 2026,Languages,SQL,89,22.3,471
 2026,Languages,R,76,19.0,471

@@ -1,4 +1,24 @@
 year,workstream,mentions,year_total,share_pct
+2021,"EDA, Reporting & BI",42,60,70.0
+2021,Data Pipelines & Engineering,22,60,36.7
+2021,Experimentation & Causal Analysis,4,60,6.7
+2021,Predictive Modeling & Classical ML,11,60,18.3
+2021,"Deep Learning, NLP & Vision",7,60,11.7
+2021,"GenAI, LLMs & Agentic AI",0,60,0.0
+2021,MLOps & Production Deployment,2,60,3.3
+2021,Business Strategy & Stakeholder Partnering,36,60,60.0
+2021,"Leadership, Mentorship & Governance",14,60,23.3
+2021,"Data Strategy, Governance & Transformation",25,60,41.7
+2023,"EDA, Reporting & BI",280,3516,8.0
+2023,Data Pipelines & Engineering,6,3516,0.2
+2023,Experimentation & Causal Analysis,1,3516,0.0
+2023,Predictive Modeling & Classical ML,4,3516,0.1
+2023,"Deep Learning, NLP & Vision",1,3516,0.0
+2023,"GenAI, LLMs & Agentic AI",1,3516,0.0
+2023,MLOps & Production Deployment,0,3516,0.0
+2023,Business Strategy & Stakeholder Partnering,0,3516,0.0
+2023,"Leadership, Mentorship & Governance",25,3516,0.7
+2023,"Data Strategy, Governance & Transformation",49,3516,1.4
 2026,"EDA, Reporting & BI",172,399,43.1
 2026,Data Pipelines & Engineering,80,399,20.1
 2026,Experimentation & Causal Analysis,18,399,4.5
