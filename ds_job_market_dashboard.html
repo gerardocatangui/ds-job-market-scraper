@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Science Job Market &amp; Workstreams Dashboard</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f4f6f9;
+      color: #1e293b;
+    }
+    .heatmap-cell {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .heatmap-cell:hover {
+      transform: scale(1.03);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+      z-index: 10;
+      position: relative;
+    }
+    .drop-active {
+      border-color: #2563eb !important;
+      background-color: #eff6ff !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Top Looker-style Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-sm shrink-0">
+          DS
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">
+              Data Science Job Market &amp; Workstreams
+            </h1>
+            <span id="dataBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+              Sample Data (2024–2026)
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 truncate">
+            JobStreet · Indeed · LinkedIn — Interactive Looker-style &amp; Year-over-Year Explorer
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <label for="csvUploadInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+          <span>Upload CSV</span>
+        </label>
+        <input id="csvUploadInput" type="file" accept=".csv" class="hidden" />
+        <button id="exportSummaryBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-medium transition">
+          Export Matrix CSV
+        </button>
+        <button id="resetSampleBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-medium transition hidden">
+          Reset Sample
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+    <!-- Toast Banner -->
+    <div id="toastBanner" class="hidden rounded-lg px-4 py-2.5 text-sm font-medium border flex items-center justify-between">
+      <span id="toastMessage"></span>
+      <button id="toastCloseBtn" type="button" class="ml-4 text-xs underline opacity-80 hover:opacity-100">Dismiss</button>
+    </div>
+
+    <!-- Filter Bar + Drop Zone -->
+    <section id="dropZone" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm transition">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 items-end">
+        <div>
+          <label for="filterYear" class="block text-xs font-semibold text-slate-600 mb-1">Year</label>
+          <select id="filterYear" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">All Years</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterIndustry" class="block text-xs font-semibold text-slate-600 mb-1">Industry</label>
+          <select id="filterIndustry" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">All Industries</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterSite" class="block text-xs font-semibold text-slate-600 mb-1">Job Board</label>
+          <select id="filterSite" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">All Boards</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterSeniority" class="block text-xs font-semibold text-slate-600 mb-1">Seniority Tier</label>
+          <select id="filterSeniority" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">All Seniority Tiers</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterSetup" class="block text-xs font-semibold text-slate-600 mb-1">Work Arrangement</label>
+          <select id="filterSetup" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">All Setups</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterCategory" class="block text-xs font-semibold text-slate-600 mb-1">Skill Category</label>
+          <select id="filterCategory" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">All Categories</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="clearFiltersBtn" type="button" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-sm font-medium transition">
+            Clear Filters
+          </button>
+        </div>
+      </div>
+      <p class="mt-2.5 text-xs text-slate-500">
+        Tip: Drag &amp; drop any <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700">ds_jobs_*.csv</code> with a <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700">year</code> column (or <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700">date_posted</code>) to compare trends across years.
+      </p>
+    </section>
+
+    <!-- KPI Scorecard Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">Postings Analyzed</div>
+        <div id="kpiTotal" class="mt-1 text-2xl font-bold text-slate-900">0</div>
+        <div id="kpiTotalSub" class="mt-0.5 text-xs text-slate-500">across 3 boards</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">Top Workstream</div>
+        <div id="kpiTopWorkstream" class="mt-1 text-sm font-bold text-blue-700 leading-snug">—</div>
+        <div id="kpiTopWorkstreamSub" class="mt-0.5 text-xs text-slate-500">—</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">Top Skill</div>
+        <div id="kpiTopSkill" class="mt-1 text-xl font-bold text-emerald-700">—</div>
+        <div id="kpiTopSkillSub" class="mt-0.5 text-xs text-slate-500">—</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">Remote / Hybrid</div>
+        <div id="kpiFlexShare" class="mt-1 text-2xl font-bold text-indigo-700">0%</div>
+        <div id="kpiFlexSub" class="mt-0.5 text-xs text-slate-500">of filtered roles</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm col-span-2 lg:col-span-1">
+        <div class="text-xs font-medium text-slate-500">Median Salary (PHP/mo)</div>
+        <div id="kpiSalary" class="mt-1 text-xl font-bold text-slate-900">—</div>
+        <div id="kpiSalarySub" class="mt-0.5 text-xs text-slate-500">disclosed postings</div>
+      </div>
+    </section>
+
+    <!-- Year-over-Year Trend Chart -->
+    <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Year-over-Year Market Shifts (% of JDs)</h2>
+          <p id="yoySubtitle" class="text-xs text-slate-500">Tracks how required workstreams and skills evolve across years (respects Board, Seniority, and Setup filters).</p>
+        </div>
+        <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+          <button id="yoyModeWorkstreamsBtn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold bg-white text-blue-700 shadow-sm transition">
+            Workstreams by Year
+          </button>
+          <button id="yoyModeSkillsBtn" type="button" class="px-3 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+            Top Skills by Year
+          </button>
+        </div>
+      </div>
+      <div class="relative h-72">
+        <canvas id="yoyChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Primary Visualization: Workstreams by Seniority Heatmap -->
+    <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Common Data Science Workstreams by Seniority</h2>
+          <p class="text-xs text-slate-500">Share (%) of job descriptions mentioning each workstream within each seniority tier. Click a workstream row to filter the postings table below.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-500">
+          <span>Low</span>
+          <div class="flex h-3 w-24 rounded overflow-hidden border border-slate-200">
+            <span class="flex-1" style="background:#f8fafc"></span>
+            <span class="flex-1" style="background:#dbeafe"></span>
+            <span class="flex-1" style="background:#93c5fd"></span>
+            <span class="flex-1" style="background:#3b82f6"></span>
+            <span class="flex-1" style="background:#1d4ed8"></span>
+          </div>
+          <span>High</span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table id="heatmapTable" class="w-full text-sm border-collapse">
+          <thead id="heatmapHead"></thead>
+          <tbody id="heatmapBody"></tbody>
+        </table>
+      </div>
+      <div id="selectedWorkstreamBar" class="hidden mt-3 px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 text-xs text-blue-800 flex items-center justify-between">
+        <span id="selectedWorkstreamText"></span>
+        <button id="clearWorkstreamBtn" type="button" class="font-semibold underline hover:text-blue-950">Clear workstream filter</button>
+      </div>
+    </section>
+
+    <!-- Charts Row: Top Skills + Seniority & Work Setup -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="mb-3">
+          <h2 class="text-base font-bold text-slate-900">Top In-Demand Skills (% of JDs)</h2>
+          <p class="text-xs text-slate-500">Filtered by selected year, board, seniority, work setup, and skill category</p>
+        </div>
+        <div class="relative h-80">
+          <canvas id="skillsChart"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 grid grid-cols-1 gap-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <h2 class="text-base font-bold text-slate-900 mb-2">Seniority Distribution</h2>
+          <div class="relative h-48">
+            <canvas id="seniorityChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <h2 class="text-base font-bold text-slate-900 mb-2">Work Arrangement Mix</h2>
+          <div class="relative h-44">
+            <canvas id="setupChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Job Postings Explorer Table -->
+    <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Job Postings Explorer</h2>
+          <p id="explorerCount" class="text-xs text-slate-500">Showing 0 postings</p>
+        </div>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search title, company, skill, or description..."
+          class="w-full sm:w-72 rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500 bg-slate-50">
+              <th class="py-2.5 px-3 font-semibold">Role &amp; Company</th>
+              <th class="py-2.5 px-3 font-semibold">Year</th>
+              <th class="py-2.5 px-3 font-semibold">Board</th>
+              <th class="py-2.5 px-3 font-semibold">Seniority</th>
+              <th class="py-2.5 px-3 font-semibold">Setup</th>
+              <th class="py-2.5 px-3 font-semibold">Matched Workstreams</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Salary</th>
+            </tr>
+          </thead>
+          <tbody id="jobsTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. Taxonomies (mirrors ds_trend_analyzer.py)
+    // =========================================================================
+    const SENIORITY_ORDER = [
+      'Junior / Entry / Intern',
+      'Mid-Level / Unspecified',
+      'Senior',
+      'Lead / Staff / Principal',
+      'Manager / Head / Director',
+    ];
+
+    const SENIORITY_RULES = [
+      ['Manager / Head / Director', /\b(manager|head\s+of|director|vp|vice\s+president|chief)\b/i],
+      ['Lead / Staff / Principal', /\b(lead|staff|principal|architect)\b/i],
+      ['Senior', /\b(senior|sr\.?)\b/i],
+      ['Junior / Entry / Intern', /\b(junior|jr\.?|entry[- ]level|intern|internship|associate|fresh\s+grad)\b/i],
+    ];
+
+    const WORKSTREAM_TAXONOMY = [
+      ['EDA, Reporting & BI', /\b(?:exploratory\s+data\s+analysis|eda\b|dashboards?|kpis?|ad[- ]?hoc\s+analys\w*|data\s+visuali[sz]ation|reporting|business\s+intelligence|data\s+cleaning|data\s+wrangling|data\s+preprocessing)/i],
+      ['Data Pipelines & Engineering', /\b(?:data\s+pipelines?|etl\b|elt\b|data\s+ingestion|feature\s+stores?|data\s+warehous\w*|data\s+lakes?|data\s+quality|data\s+modeling|orchestrat\w*|batch\s+processing|streaming\s+data)/i],
+      ['Experimentation & Causal Analysis', /\b(?:a\/b\s+test\w*|ab\s+test\w*|experimentation|hypothesis\s+test\w*|causal\s+inference|statistical\s+analys\w*|uplift\s+model\w*|experimental\s+design|quasi[- ]experiment\w*|power\s+analysis)/i],
+      ['Predictive Modeling & Classical ML', /\b(?:predictive\s+model\w*|machine\s+learning\s+model\w*|feature\s+engineering|classification|regression|clustering|segmentation|forecasting|time\s+series|churn|credit\s+scoring|fraud\s+detection|recommendation\s+systems?|recommenders?|hyperparameter|model\s+training|model\s+validation)/i],
+      ['Deep Learning, NLP & Vision', /\b(?:deep\s+learning|neural\s+networks?|nlp\b|natural\s+language\s+processing|computer\s+vision|image\s+recognition|object\s+detection|text\s+mining|sentiment\s+analysis|speech\s+recognition)/i],
+      ['GenAI, LLMs & Agentic AI', /\b(?:generative\s+ai|gen\s?ai\b|llms?\b|large\s+language\s+models?|rag\b|retrieval[- ]augmented|prompt\s+engineering|fine[- ]tuning|agentic|ai\s+agents?|llm\s+eval\w*|guardrails?|embeddings?)/i],
+      ['MLOps & Production Deployment', /\b(?:mlops\b|productioni[sz]\w*|deploy\w*\s+(?:predictive\s+|ml\s+|machine\s+learning\s+)?models?|model\s+deployment|model\s+serving|model\s+monitoring|data\s+drift|model\s+drift|ci\/cd|scalable\s+ml|inference\s+pipelines?|real[- ]time\s+scoring|containeri[sz]\w*|api\s+integration)/i],
+      ['Business Strategy & Stakeholder Partnering', /\b(?:stakeholders?|business\s+problems?|business\s+impact|business\s+cases?|roi\b|product\s+roadmaps?|ml\s+roadmaps?|ai\s+strategy|cross[- ]functional|executive\s+presentations?|storytelling|translate\s+business|decision[- ]making)/i],
+      ['Leadership, Mentorship & Governance', /\b(?:mentor\w*|coaching|code\s+reviews?|design\s+reviews?|technical\s+leadership|lead\s+a\s+team|manage\s+a\s+team|people\s+management|hiring|best\s+practices|ai\s+governance|model\s+risk|responsible\s+ai|ethical\s+ai|architecture\s+standards)/i],
+    ];
+
+    const SKILL_TAXONOMY = [
+      ['Languages', 'Python', /\bpython\b/i],
+      ['Languages', 'SQL', /\bsql\b|\bpostgresql\b|\bmysql\b|\bt-sql\b/i],
+      ['Languages', 'R', /(?:^|[^a-zA-Z0-9_])r(?:\s+programming|\s+studio|\b)(?=\s*[,/;)\.]|\s+(?:and|or|programming|language|shiny|tidyverse))/i],
+      ['Languages', 'Scala', /\bscala\b/i],
+      ['ML & Statistical Modeling', 'Scikit-learn', /\bscikit-?learn\b|\bsklearn\b/i],
+      ['ML & Statistical Modeling', 'PyTorch', /\bpytorch\b/i],
+      ['ML & Statistical Modeling', 'TensorFlow / Keras', /\btensorflow\b|\bkeras\b/i],
+      ['ML & Statistical Modeling', 'XGBoost / LightGBM', /\bxgboost\b|\blightgbm\b|\bcatboost\b/i],
+      ['ML & Statistical Modeling', 'Time Series / Forecasting', /\btime\s+series\b|\bforecasting\b|\bprophet\b/i],
+      ['ML & Statistical Modeling', 'A/B Testing', /\ba\/b\s+test|\bexperimentation\b|\bcausal\s+inference\b/i],
+      ['GenAI & LLMs', 'LLMs / GenAI', /\bllms?\b|\blarge\s+language\s+models?\b|\bgen\s?ai\b|\bgenerative\s+ai\b/i],
+      ['GenAI & LLMs', 'RAG', /\brag\b|\bretrieval[- ]augmented\b/i],
+      ['GenAI & LLMs', 'LangChain / LangGraph', /\blangchain\b|\blanggraph\b|\bllamaindex\b/i],
+      ['GenAI & LLMs', 'AI Agents', /\bai\s+agents?\b|\bagentic\b|\bmulti[- ]agent\b/i],
+      ['GenAI & LLMs', 'Vector Databases', /\bvector\s+db\b|\bpinecone\b|\bweaviate\b|\bpgvector\b|\bqdrant\b/i],
+      ['Data Engineering & Warehouses', 'Spark / PySpark', /\bspark\b|\bpyspark\b/i],
+      ['Data Engineering & Warehouses', 'Databricks', /\bdatabricks\b/i],
+      ['Data Engineering & Warehouses', 'Snowflake', /\bsnowflake\b/i],
+      ['Data Engineering & Warehouses', 'BigQuery', /\bbigquery\b/i],
+      ['Data Engineering & Warehouses', 'dbt', /\bdbt\b/i],
+      ['Data Engineering & Warehouses', 'Airflow', /\bairflow\b/i],
+      ['Cloud & MLOps', 'AWS', /\baws\b|\bsagemaker\b/i],
+      ['Cloud & MLOps', 'Azure', /\bazure\b/i],
+      ['Cloud & MLOps', 'GCP', /\bgcp\b|\bgoogle\s+cloud\b|\bvertex\s+ai\b/i],
+      ['Cloud & MLOps', 'Docker', /\bdocker\b/i],
+      ['Cloud & MLOps', 'Kubernetes', /\bkubernetes\b|\bk8s\b/i],
+      ['Cloud & MLOps', 'MLOps / MLflow', /\bmlops\b|\bmlflow\b|\bkubeflow\b/i],
+      ['Cloud & MLOps', 'FastAPI / APIs', /\bfastapi\b|\bflask\b|\brest\s+api/i],
+      ['BI & Visualization', 'Power BI', /\bpower\s?bi\b/i],
+      ['BI & Visualization', 'Tableau', /\btableau\b/i],
+      ['BI & Visualization', 'Excel', /\bexcel\b/i],
+    ];
+
+    const INDUSTRY_RULES = [
+      ['Banking, Finance & FinTech', /\b(bank|banking|fintech|financial\s+services|insurance|lending|payments?|credit\s+scoring|wealth\s+management|gcash|maya|bdo|bpi|metrobank)\b/i],
+      ['BPO, Consulting & Shared Services', /\b(bpo|outsourcing|shared\s+services|consulting|advisory|accenture|deloitte|pwc|kpmg|mckinsey|bcg)\b/i],
+      ['E-Commerce & Retail', /\b(e-?commerce|retail|fmcg|consumer\s+goods|marketplace|shopee|lazada|commerce|cart)\b/i],
+      ['Telecom & Media', /\b(telecom|telco|broadband|media|entertainment|gaming|globe|pldt)\b/i],
+      ['Energy, Utilities & Manufacturing', /\b(energy|renewable|solar|wind|utilities|manufacturing|semiconductor|industrial|acen|meralco)\b/i],
+      ['Healthcare & Pharma', /\b(healthcare|health|healthtech|hospital|pharma|biotech|clinical|medical)\b/i],
+      ['Logistics, Supply Chain & Mobility', /\b(logistics|logix|supply\s+chain|freight|shipping|delivery|mobility|ride-?hailing|aviation|grab)\b/i],
+      ['Real Estate, Hospitality & Travel', /\b(real\s+estate|property|proptech|hospitality|hotel|tourism|travel)\b/i],
+      ['Government, Education & Non-Profit', /\b(government|public\s+sector|university|edtech|non-?profit|ngo)\b/i],
+      ['Tech, SaaS & AI', /\b(saas|software|cloud|information\s+technology|cybersecurity|ai\s+solutions|artificial\s+intelligence)\b/i],
+    ];
+
+    function classifyIndustry(record) {
+      const explicit = String(record.industry || '').trim();
+      if (explicit) return explicit;
+      const primary = `${record.company_industry || ''} ${record.company || ''}`;
+      for (const [label, re] of INDUSTRY_RULES) {
+        if (re.test(primary)) return label;
+      }
+      const secondary = `${record.title || ''} ${record.description || ''}`;
+      for (const [label, re] of INDUSTRY_RULES) {
+        if (re.test(secondary)) return label;
+      }
+      return 'Other / Unspecified';
+    }
+
+    const LINE_PALETTE = ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#0ea5e9'];
+
+    // =========================================================================
+    // 2. Multi-Year Sample Dataset (2024–2026) — clearly labeled as Sample Data
+    // =========================================================================
+    const SAMPLE_JOBS = [
+      // 2024 sample roles (heavier BI / classical ML)
+      { year: 2024, site: 'jobstreet', title: 'Junior Data Scientist', company: 'MetroRetail Analytics', location: 'Taguig, Metro Manila', is_remote: 0, min_amount: 42000, max_amount: 56000, currency: 'PHP', interval: 'monthly', description: 'Hybrid setup. Perform exploratory data analysis, data cleaning, SQL queries, and build Power BI dashboards for KPI reporting using Python and Excel.' },
+      { year: 2024, site: 'indeed', title: 'Data Scientist', company: 'Pacific Telco Corp', location: 'Ortigas, Pasig', is_remote: 0, min_amount: 80000, max_amount: 105000, currency: 'PHP', interval: 'monthly', description: 'Hybrid work. Build predictive models for customer churn and time series forecasting using Python, Scikit-learn, XGBoost, and SQL. Deliver Tableau dashboards.' },
+      { year: 2024, site: 'linkedin', title: 'Data Scientist', company: 'Lumina Commerce', location: 'Philippines', is_remote: 1, min_amount: 78000, max_amount: 102000, currency: 'PHP', interval: 'monthly', description: 'Remote. Lead A/B testing, hypothesis testing, experimentation, and customer segmentation with Python, SQL, BigQuery, and Power BI reporting.' },
+      { year: 2024, site: 'linkedin', title: 'Senior Data Scientist', company: 'Kaya Digital Bank', location: 'BGC, Taguig', is_remote: 0, min_amount: 130000, max_amount: 170000, currency: 'PHP', interval: 'monthly', description: 'Hybrid. Develop credit scoring and fraud detection machine learning models, ETL data pipelines in Spark and AWS, and partner with business stakeholders.' },
+      { year: 2024, site: 'jobstreet', title: 'Data Science Manager', company: 'Solstice Retail Holdings', location: 'BGC, Taguig', is_remote: 0, min_amount: 200000, max_amount: 260000, currency: 'PHP', interval: 'monthly', description: 'On-site. Lead a team of data scientists, manage hiring and mentoring, deliver executive presentations, and oversee KPI reporting and predictive modeling.' },
+
+      // 2025 sample roles (rise of MLOps, Cloud, early RAG/LLMs)
+      { year: 2025, site: 'indeed', title: 'Associate Data Scientist', company: 'BayanPay FinTech', location: 'Makati, Metro Manila', is_remote: 0, min_amount: 50000, max_amount: 68000, currency: 'PHP', interval: 'monthly', description: 'Hybrid role. Support data preprocessing, exploratory data analysis, Tableau reporting, A/B testing, and classification models using Python and SQL.' },
+      { year: 2025, site: 'jobstreet', title: 'Data Scientist', company: 'Verve AI Solutions', location: 'Makati, Metro Manila', is_remote: 0, min_amount: 95000, max_amount: 135000, currency: 'PHP', interval: 'monthly', description: 'Hybrid. Build NLP text mining pipelines, RAG prototypes with LLMs and LangChain on AWS, plus predictive modeling and SQL data pipelines.' },
+      { year: 2025, site: 'linkedin', title: 'Senior Data Scientist', company: 'Archipelago FinTech', location: 'BGC, Taguig', is_remote: 0, min_amount: 145000, max_amount: 190000, currency: 'PHP', interval: 'monthly', description: 'Hybrid. Own end-to-end predictive modeling, feature stores, and MLOps model deployment on AWS with Docker and MLflow. Build RAG workflows and partner with stakeholders.' },
+      { year: 2025, site: 'indeed', title: 'Senior Machine Learning Engineer', company: 'SwiftLogix APAC', location: 'Cebu City', is_remote: 1, min_amount: 150000, max_amount: 195000, currency: 'PHP', interval: 'monthly', description: 'Remote. Deploy predictive models at scale using Kubernetes, Docker, CI/CD, MLOps, Spark, and GCP Vertex AI. Conduct code reviews.' },
+      { year: 2025, site: 'linkedin', title: 'Lead Data Scientist', company: 'Harbor Banking Corp', location: 'Makati, Metro Manila', is_remote: 0, min_amount: 185000, max_amount: 240000, currency: 'PHP', interval: 'monthly', description: 'Hybrid. Provide technical leadership, code reviews, and architecture standards across credit scoring, fraud detection, and early GenAI initiatives. Mentor team members.' },
+
+      // 2026 sample roles (mainstream GenAI/Agents, MLOps, Governance)
+      { year: 2026, site: 'linkedin', title: 'Junior Data Scientist', company: 'CloudCart PH', location: 'Philippines', is_remote: 1, min_amount: 55000, max_amount: 75000, currency: 'PHP', interval: 'monthly', description: 'Work from home. Clean datasets, write BigQuery SQL, monitor A/B testing experimentation metrics, build Power BI dashboards, and assist with Python and dbt pipelines.' },
+      { year: 2026, site: 'jobstreet', title: 'Data Scientist - Applied AI', company: 'PulseCommerce PH', location: 'BGC, Taguig', is_remote: 0, min_amount: 105000, max_amount: 145000, currency: 'PHP', interval: 'monthly', description: 'Hybrid. Build predictive models, RAG pipelines, and AI agents using Python, SQL, LLMs, LangChain, Databricks, and FastAPI. Monitor model drift and partner with stakeholders.' },
+      { year: 2026, site: 'linkedin', title: 'Senior Data Scientist - GenAI', company: 'NovaHealth Global', location: 'Philippines', is_remote: 1, min_amount: 165000, max_amount: 225000, currency: 'PHP', interval: 'monthly', description: 'Fully remote. Architect generative AI and agentic workflows using PyTorch, LLMs, LangGraph, RAG, and pgvector on Azure. Productionize inference pipelines via FastAPI and Docker, and mentor junior data scientists.' },
+      { year: 2026, site: 'jobstreet', title: 'Senior Data Scientist', company: 'Aurelia Energy Group', location: 'Makati, Metro Manila', is_remote: 0, min_amount: 145000, max_amount: 185000, currency: 'PHP', interval: 'monthly', description: 'Hybrid. Lead time series forecasting, ETL data pipelines in Databricks and Airflow, MLOps model monitoring, LLM evaluation, and executive presentations on ROI.' },
+      { year: 2026, site: 'jobstreet', title: 'Principal Data Scientist', company: 'Apex Mobility Tech', location: 'Philippines', is_remote: 1, min_amount: 215000, max_amount: 275000, currency: 'PHP', interval: 'monthly', description: 'Remote. Define ML roadmap, causal inference frameworks, GenAI guardrails, and scalable MLOps on AWS. Advise executives on ROI, AI governance, and responsible AI best practices.' },
+      { year: 2026, site: 'indeed', title: 'Head of Data Science & AI', company: 'Crestline Financial', location: 'Makati, Metro Manila', is_remote: 0, min_amount: 265000, max_amount: 345000, currency: 'PHP', interval: 'monthly', description: 'Hybrid. Drive enterprise AI strategy, cross-functional stakeholder alignment, GenAI and agentic roadmap, model risk governance, people management, hiring, and architecture standards across Azure and Databricks.' },
+    ];
+
+    // =========================================================================
+    // 3. State & Enrichment Helpers
+    // =========================================================================
+    let rawJobs = [];
+    let isSampleMode = true;
+    let selectedWorkstream = null;
+    let yoyMode = 'workstreams'; // 'workstreams' | 'skills'
+    let yoyChartInstance = null;
+    let skillsChartInstance = null;
+    let seniorityChartInstance = null;
+    let setupChartInstance = null;
+
+    function resolveYear(record) {
+      for (const field of ['year', 'date_posted', 'first_seen_at']) {
+        const val = record[field];
+        if (val !== undefined && val !== null && String(val).trim() !== '') {
+          const m = String(val).match(/\b(20\d{2})\b/);
+          if (m) return parseInt(m[1], 10);
+        }
+      }
+      return new Date().getFullYear();
+    }
+
+    function classifySeniority(title) {
+      const t = String(title || '');
+      for (const [label, regex] of SENIORITY_RULES) {
+        if (regex.test(t)) return label;
+      }
+      return 'Mid-Level / Unspecified';
+    }
+
+    function classifyWorkSetup(job) {
+      if (job.is_remote === 1 || job.is_remote === true || String(job.is_remote).toLowerCase() === 'true' || String(job.is_remote) === '1') {
+        return 'Remote';
+      }
+      const blob = `${job.title || ''} ${job.location || ''} ${job.description || ''}`;
+      if (/\bhybrid\b/i.test(blob)) return 'Hybrid';
+      if (/\b(remote|work\s+from\s+home|wfh)\b/i.test(blob)) return 'Remote';
+      if (/\b(on[- ]?site|onsite|in[- ]office)\b/i.test(blob)) return 'On-site';
+      return 'Unspecified';
+    }
+
+    function enrichJobs(records) {
+      return records.map((r, idx) => {
+        const title = String(r.title || 'Untitled Role').trim();
+        const company = String(r.company || 'Unknown Company').trim();
+        const site = String(r.site || 'unknown').trim().toLowerCase();
+        const description = String(r.description || '').trim();
+        const year = resolveYear(r);
+        const blob = `${title}\n${description}`;
+        const seniority = classifySeniority(title);
+        const industry = classifyIndustry(r);
+        const setup = classifyWorkSetup(r);
+
+        const workstreams = WORKSTREAM_TAXONOMY
+          .filter(([, re]) => re.test(blob))
+          .map(([name]) => name);
+
+        const skills = SKILL_TAXONOMY
+          .filter(([, , re]) => re.test(blob))
+          .map(([cat, name]) => ({ category: cat, name }));
+
+        const minAmt = parseFloat(r.min_amount);
+        const maxAmt = parseFloat(r.max_amount);
+        let midpoint = null;
+        if (!isNaN(minAmt) && !isNaN(maxAmt)) midpoint = (minAmt + maxAmt) / 2;
+        else if (!isNaN(minAmt)) midpoint = minAmt;
+        else if (!isNaN(maxAmt)) midpoint = maxAmt;
+
+        return {
+          id: idx,
+          year,
+          industry,
+          site,
+          title,
+          company,
+          location: String(r.location || '').trim(),
+          seniority,
+          setup,
+          currency: String(r.currency || '').trim().toUpperCase(),
+          interval: String(r.interval || '').trim().toLowerCase(),
+          midpoint,
+          description,
+          workstreams,
+          skills,
+        };
+      });
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cur = '';
+      let inQuotes = false;
+      const clean = text.replace(/^\uFEFF/, '');
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cur += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cur += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(cur);
+            cur = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(cur);
+            rows.push(row);
+            row = [];
+            cur = '';
+            i++;
+          } else if (ch === '\n') {
+            row.push(cur);
+            rows.push(row);
+            row = [];
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+      }
+      if (cur.length > 0 || row.length > 0) {
+        row.push(cur);
+        rows.push(row);
+      }
+
+      if (rows.length < 2) return [];
+      const headers = rows[0].map((h) => h.trim().toLowerCase());
+      return rows.slice(1)
+        .filter((r) => r.some((cell) => cell.trim() !== ''))
+        .map((r) => {
+          const obj = {};
+          headers.forEach((h, idx) => {
+            obj[h] = r[idx] !== undefined ? r[idx] : '';
+          });
+          return obj;
+        });
+    }
+
+    function showToast(msg, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastMessage');
+      text.textContent = msg;
+      banner.className = 'rounded-lg px-4 py-2.5 text-sm font-medium border flex items-center justify-between ' + (
+        type === 'error'
+          ? 'bg-red-50 border-red-200 text-red-800'
+          : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+      );
+      banner.classList.remove('hidden');
+    }
+
+    function populateFilterOptions() {
+      const yearSelect = document.getElementById('filterYear');
+      const indSelect = document.getElementById('filterIndustry');
+      const siteSelect = document.getElementById('filterSite');
+      const senSelect = document.getElementById('filterSeniority');
+      const setupSelect = document.getElementById('filterSetup');
+      const catSelect = document.getElementById('filterCategory');
+
+      const years = [...new Set(rawJobs.map((j) => j.year))].sort((a, b) => b - a);
+      const industries = [...new Set(rawJobs.map((j) => j.industry))].sort();
+      const sites = [...new Set(rawJobs.map((j) => j.site))].sort();
+      const tiers = SENIORITY_ORDER.filter((t) => rawJobs.some((j) => j.seniority === t));
+      const setups = [...new Set(rawJobs.map((j) => j.setup))].sort();
+      const cats = [...new Set(SKILL_TAXONOMY.map(([c]) => c))];
+
+      yearSelect.innerHTML = '<option value="ALL">All Years</option>' + years.map((y) => `<option value="${y}">${y}</option>`).join('');
+      indSelect.innerHTML = '<option value="ALL">All Industries</option>' + industries.map((ind) => `<option value="${ind}">${ind}</option>`).join('');
+      siteSelect.innerHTML = '<option value="ALL">All Boards</option>' + sites.map((s) => `<option value="${s}">${s.charAt(0).toUpperCase() + s.slice(1)}</option>`).join('');
+      senSelect.innerHTML = '<option value="ALL">All Seniority Tiers</option>' + tiers.map((t) => `<option value="${t}">${t}</option>`).join('');
+      setupSelect.innerHTML = '<option value="ALL">All Setups</option>' + setups.map((s) => `<option value="${s}">${s}</option>`).join('');
+      catSelect.innerHTML = '<option value="ALL">All Categories</option>' + cats.map((c) => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function getFilteredJobs({ includeWorkstream = true, includeYear = true } = {}) {
+      const yearVal = document.getElementById('filterYear').value;
+      const indVal = document.getElementById('filterIndustry').value;
+      const siteVal = document.getElementById('filterSite').value;
+      const senVal = document.getElementById('filterSeniority').value;
+      const setupVal = document.getElementById('filterSetup').value;
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      return rawJobs.filter((j) => {
+        if (includeYear && yearVal !== 'ALL' && String(j.year) !== yearVal) return false;
+        if (indVal !== 'ALL' && j.industry !== indVal) return false;
+        if (siteVal !== 'ALL' && j.site !== siteVal) return false;
+        if (senVal !== 'ALL' && j.seniority !== senVal) return false;
+        if (setupVal !== 'ALL' && j.setup !== setupVal) return false;
+        if (includeWorkstream && selectedWorkstream && !j.workstreams.includes(selectedWorkstream)) return false;
+        if (query) {
+          const hay = `${j.year} ${j.industry} ${j.title} ${j.company} ${j.location} ${j.description} ${j.workstreams.join(' ')}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+    }
+
+    function computeMedian(values) {
+      if (!values.length) return null;
+      const sorted = [...values].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    }
+
+    function heatColor(pct) {
+      if (pct <= 0) return { bg: '#f8fafc', fg: '#94a3b8' };
+      if (pct < 25) return { bg: '#eff6ff', fg: '#1e3a8a' };
+      if (pct < 50) return { bg: '#bfdbfe', fg: '#1e3a8a' };
+      if (pct < 75) return { bg: '#60a5fa', fg: '#ffffff' };
+      return { bg: '#1d4ed8', fg: '#ffffff' };
+    }
+
+    // =========================================================================
+    // 4. Render Functions
+    // =========================================================================
+    function renderAll() {
+      const yoyFiltered = getFilteredJobs({ includeWorkstream: false, includeYear: false });
+      const baseFiltered = getFilteredJobs({ includeWorkstream: false, includeYear: true });
+      const tableFiltered = getFilteredJobs({ includeWorkstream: true, includeYear: true });
+      const catVal = document.getElementById('filterCategory').value;
+
+      renderKPIs(baseFiltered, catVal);
+      renderYoYChart(yoyFiltered, catVal);
+      renderHeatmap(baseFiltered);
+      renderSkillsChart(baseFiltered, catVal);
+      renderSeniorityChart(baseFiltered);
+      renderSetupChart(baseFiltered);
+      renderJobsTable(tableFiltered);
+    }
+
+    function renderKPIs(jobs, catVal) {
+      const n = jobs.length;
+      document.getElementById('kpiTotal').textContent = n.toLocaleString();
+      const years = [...new Set(jobs.map((j) => j.year))].sort();
+      const yrLabel = years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : (years[0] || 'no years');
+      document.getElementById('kpiTotalSub').textContent = `${yrLabel} · ${new Set(jobs.map((j) => j.site)).size} boards`;
+
+      const wsCounts = {};
+      WORKSTREAM_TAXONOMY.forEach(([name]) => { wsCounts[name] = 0; });
+      jobs.forEach((j) => j.workstreams.forEach((ws) => { wsCounts[ws] = (wsCounts[ws] || 0) + 1; }));
+      const topWs = Object.entries(wsCounts).sort((a, b) => b[1] - a[1])[0];
+      if (topWs && topWs[1] > 0 && n > 0) {
+        document.getElementById('kpiTopWorkstream').textContent = topWs[0];
+        document.getElementById('kpiTopWorkstreamSub').textContent = `${((topWs[1] / n) * 100).toFixed(0)}% of postings (${topWs[1]})`;
+      } else {
+        document.getElementById('kpiTopWorkstream').textContent = '—';
+        document.getElementById('kpiTopWorkstreamSub').textContent = 'No matches';
+      }
+
+      const skillCounts = {};
+      jobs.forEach((j) => {
+        j.skills.forEach((s) => {
+          if (catVal !== 'ALL' && s.category !== catVal) return;
+          skillCounts[s.name] = (skillCounts[s.name] || 0) + 1;
+        });
+      });
+      const topSk = Object.entries(skillCounts).sort((a, b) => b[1] - a[1])[0];
+      if (topSk && n > 0) {
+        document.getElementById('kpiTopSkill').textContent = topSk[0];
+        document.getElementById('kpiTopSkillSub').textContent = `${((topSk[1] / n) * 100).toFixed(0)}% of postings (${topSk[1]})`;
+      } else {
+        document.getElementById('kpiTopSkill').textContent = '—';
+        document.getElementById('kpiTopSkillSub').textContent = 'No matches';
+      }
+
+      const flexCount = jobs.filter((j) => j.setup === 'Remote' || j.setup === 'Hybrid').length;
+      const flexPct = n > 0 ? ((flexCount / n) * 100).toFixed(0) : 0;
+      document.getElementById('kpiFlexShare').textContent = `${flexPct}%`;
+      document.getElementById('kpiFlexSub').textContent = `${flexCount} of ${n} postings`;
+
+      const phpMonthly = jobs
+        .filter((j) => j.midpoint !== null && (j.currency === 'PHP' || j.currency === '') && (j.interval === 'monthly' || j.interval === ''))
+        .map((j) => j.midpoint);
+      const med = computeMedian(phpMonthly);
+      if (med !== null) {
+        document.getElementById('kpiSalary').textContent = `₱${Math.round(med).toLocaleString()}`;
+        document.getElementById('kpiSalarySub').textContent = `from ${phpMonthly.length} disclosed roles`;
+      } else {
+        document.getElementById('kpiSalary').textContent = 'N/A';
+        document.getElementById('kpiSalarySub').textContent = 'no disclosed PHP salaries';
+      }
+    }
+
+    function renderYoYChart(jobs, catVal) {
+      const years = [...new Set(jobs.map((j) => j.year))].sort((a, b) => a - b);
+      const yearGroups = {};
+      years.forEach((y) => { yearGroups[y] = jobs.filter((j) => j.year === y); });
+
+      let seriesNames = [];
+      let datasets = [];
+
+      if (yoyMode === 'workstreams') {
+        // Pick top 6 most active/changing workstreams
+        const scored = WORKSTREAM_TAXONOMY.map(([name]) => {
+          const shares = years.map((y) => {
+            const list = yearGroups[y];
+            return list.length ? Number(((list.filter((j) => j.workstreams.includes(name)).length / list.length) * 100).toFixed(1)) : 0;
+          });
+          const latest = shares[shares.length - 1] || 0;
+          const spread = years.length > 1 ? Math.abs(latest - shares[0]) : latest;
+          return { name, shares, score: latest + spread };
+        }).sort((a, b) => b.score - a.score).slice(0, 6);
+
+        datasets = scored.map((item, idx) => ({
+          label: item.name,
+          data: item.shares,
+          borderColor: LINE_PALETTE[idx % LINE_PALETTE.length],
+          backgroundColor: LINE_PALETTE[idx % LINE_PALETTE.length],
+          borderWidth: 2.5,
+          tension: 0.25,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          fill: false,
+        }));
+      } else {
+        const eligibleSkills = SKILL_TAXONOMY.filter(([cat]) => catVal === 'ALL' || cat === catVal);
+        const scored = eligibleSkills.map(([, name]) => {
+          const shares = years.map((y) => {
+            const list = yearGroups[y];
+            return list.length ? Number(((list.filter((j) => j.skills.some((s) => s.name === name)).length / list.length) * 100).toFixed(1)) : 0;
+          });
+          const latest = shares[shares.length - 1] || 0;
+          const spread = years.length > 1 ? Math.abs(latest - shares[0]) : latest;
+          return { name, shares, score: latest + spread };
+        }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 6);
+
+        datasets = scored.map((item, idx) => ({
+          label: item.name,
+          data: item.shares,
+          borderColor: LINE_PALETTE[idx % LINE_PALETTE.length],
+          backgroundColor: LINE_PALETTE[idx % LINE_PALETTE.length],
+          borderWidth: 2.5,
+          tension: 0.25,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          fill: false,
+        }));
+      }
+
+      const labels = years.map((y) => `${y} (n=${yearGroups[y].length})`);
+      const ctx = document.getElementById('yoyChart').getContext('2d');
+      if (yoyChartInstance) yoyChartInstance.destroy();
+
+      yoyChartInstance = new Chart(ctx, {
+        type: years.length === 1 ? 'bar' : 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (item) => `${item.dataset.label}: ${item.raw}%`,
+              },
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { callback: (v) => `${v}%` },
+              grid: { color: '#f1f5f9' },
+            },
+            x: { grid: { display: false } },
+          },
+        },
+      });
+    }
+
+    function renderHeatmap(jobs) {
+      const thead = document.getElementById('heatmapHead');
+      const tbody = document.getElementById('heatmapBody');
+      const tiers = SENIORITY_ORDER.filter((t) => jobs.some((j) => j.seniority === t));
+
+      if (!jobs.length) {
+        thead.innerHTML = '';
+        tbody.innerHTML = '<tr><td class="py-8 text-center text-slate-400">No postings match the active filters.</td></tr>';
+        return;
+      }
+
+      const tierGroups = {};
+      tiers.forEach((t) => { tierGroups[t] = jobs.filter((j) => j.seniority === t); });
+
+      const headerCols = [
+        '<th class="py-2.5 px-3 text-left text-xs font-semibold text-slate-600 bg-slate-50 border-b border-slate-200">Workstream</th>',
+        `<th class="py-2.5 px-3 text-center text-xs font-semibold text-slate-700 bg-slate-100 border-b border-slate-200">Overall<div class="font-normal text-[11px] text-slate-500">n=${jobs.length}</div></th>`,
+        ...tiers.map((t) => `<th class="py-2.5 px-3 text-center text-xs font-semibold text-slate-600 bg-slate-50 border-b border-slate-200">${t.replace(' / Unspecified', '')}<div class="font-normal text-[11px] text-slate-400">n=${tierGroups[t].length}</div></th>`),
+      ];
+      thead.innerHTML = `<tr>${headerCols.join('')}</tr>`;
+
+      const rows = WORKSTREAM_TAXONOMY.map(([wsName]) => {
+        const overallCount = jobs.filter((j) => j.workstreams.includes(wsName)).length;
+        const overallPct = (overallCount / jobs.length) * 100;
+        const perTier = tiers.map((t) => {
+          const list = tierGroups[t];
+          const c = list.filter((j) => j.workstreams.includes(wsName)).length;
+          return { tier: t, count: c, total: list.length, pct: list.length ? (c / list.length) * 100 : 0 };
+        });
+        return { wsName, overallCount, overallPct, perTier };
+      }).sort((a, b) => b.overallPct - a.overallPct);
+
+      tbody.innerHTML = rows.map((r) => {
+        const isSelected = selectedWorkstream === r.wsName;
+        const rowRing = isSelected ? 'ring-2 ring-blue-600 ring-inset bg-blue-50/40' : '';
+        const ovColor = heatColor(r.overallPct);
+        const cells = r.perTier.map((cell) => {
+          const c = heatColor(cell.pct);
+          return `<td class="p-1 text-center border-b border-slate-100">
+            <div class="heatmap-cell rounded-md py-2 px-1.5 text-xs font-semibold" style="background:${c.bg};color:${c.fg}" title="${r.wsName} · ${cell.tier}: ${cell.count}/${cell.total} (${cell.pct.toFixed(1)}%)">
+              ${cell.pct.toFixed(0)}%
+            </div>
+          </td>`;
+        }).join('');
+
+        return `<tr class="cursor-pointer hover:bg-slate-50 ${rowRing}" data-workstream="${r.wsName}">
+          <td class="py-2.5 px-3 text-xs sm:text-sm font-medium text-slate-800 border-b border-slate-100 whitespace-nowrap">${r.wsName}</td>
+          <td class="p-1 text-center border-b border-slate-100 bg-slate-50/70">
+            <div class="heatmap-cell rounded-md py-2 px-1.5 text-xs font-bold" style="background:${ovColor.bg};color:${ovColor.fg}" title="Overall: ${r.overallCount}/${jobs.length} (${r.overallPct.toFixed(1)}%)">
+              ${r.overallPct.toFixed(0)}%
+            </div>
+          </td>
+          ${cells}
+        </tr>`;
+      }).join('');
+
+      tbody.querySelectorAll('tr[data-workstream]').forEach((tr) => {
+        tr.addEventListener('click', () => {
+          const ws = tr.getAttribute('data-workstream');
+          selectedWorkstream = selectedWorkstream === ws ? null : ws;
+          updateWorkstreamBanner();
+          renderAll();
+        });
+      });
+    }
+
+    function updateWorkstreamBanner() {
+      const bar = document.getElementById('selectedWorkstreamBar');
+      const txt = document.getElementById('selectedWorkstreamText');
+      if (selectedWorkstream) {
+        txt.textContent = `Filtering Job Postings Explorer by workstream: "${selectedWorkstream}"`;
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function renderSkillsChart(jobs, catVal) {
+      const n = jobs.length || 1;
+      const counts = {};
+      SKILL_TAXONOMY.forEach(([cat, name]) => {
+        if (catVal !== 'ALL' && cat !== catVal) return;
+        counts[name] = 0;
+      });
+      jobs.forEach((j) => {
+        j.skills.forEach((s) => {
+          if (catVal !== 'ALL' && s.category !== catVal) return;
+          counts[s.name] = (counts[s.name] || 0) + 1;
+        });
+      });
+
+      const top = Object.entries(counts)
+        .filter(([, c]) => c > 0)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 12);
+
+      const labels = top.map(([name]) => name);
+      const values = top.map(([, c]) => Number(((c / n) * 100).toFixed(1)));
+
+      const ctx = document.getElementById('skillsChart').getContext('2d');
+      if (skillsChartInstance) skillsChartInstance.destroy();
+
+      skillsChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: '% of JDs',
+            data: values,
+            backgroundColor: '#2563eb',
+            borderRadius: 6,
+            barThickness: 18,
+          }],
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (item) => `${item.raw}% of postings`,
+              },
+            },
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { callback: (v) => `${v}%` },
+              grid: { color: '#f1f5f9' },
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { size: 11 } },
+            },
+          },
+        },
+      });
+    }
+
+    function renderSeniorityChart(jobs) {
+      const tiers = SENIORITY_ORDER.filter((t) => jobs.some((j) => j.seniority === t));
+      const counts = tiers.map((t) => jobs.filter((j) => j.seniority === t).length);
+
+      const ctx = document.getElementById('seniorityChart').getContext('2d');
+      if (seniorityChartInstance) seniorityChartInstance.destroy();
+
+      seniorityChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: tiers.map((t) => t.replace(' / Unspecified', '')),
+          datasets: [{
+            label: 'Postings',
+            data: counts,
+            backgroundColor: ['#93c5fd', '#60a5fa', '#2563eb', '#1d4ed8', '#1e3a8a'],
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+          },
+        },
+      });
+    }
+
+    function renderSetupChart(jobs) {
+      const setups = ['Remote', 'Hybrid', 'On-site', 'Unspecified'];
+      const counts = setups.map((s) => jobs.filter((j) => j.setup === s).length);
+      const colors = ['#10b981', '#3b82f6', '#f59e0b', '#cbd5e1'];
+
+      const ctx = document.getElementById('setupChart').getContext('2d');
+      if (setupChartInstance) setupChartInstance.destroy();
+
+      setupChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: setups,
+          datasets: [{
+            data: counts,
+            backgroundColor: colors,
+            borderWidth: 2,
+            borderColor: '#ffffff',
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } },
+          },
+        },
+      });
+    }
+
+    function renderJobsTable(jobs) {
+      const tbody = document.getElementById('jobsTableBody');
+      document.getElementById('explorerCount').textContent = `Showing ${jobs.length} posting${jobs.length === 1 ? '' : 's'}`;
+
+      if (!jobs.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">No postings match your filters or search query.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = jobs.slice(0, 60).map((j) => {
+        const wsPills = j.workstreams.slice(0, 4).map((ws) =>
+          `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 mr-1 mb-1">${ws}</span>`
+        ).join('');
+        const extra = j.workstreams.length > 4 ? `<span class="text-[11px] text-slate-400">+${j.workstreams.length - 4}</span>` : '';
+        const salaryText = j.midpoint !== null
+          ? `${j.currency === 'PHP' || !j.currency ? '₱' : j.currency + ' '}${Math.round(j.midpoint).toLocaleString()}`
+          : '<span class="text-slate-400">—</span>';
+
+        const siteBadge = j.site === 'jobstreet'
+          ? 'bg-pink-50 text-pink-700 border-pink-200'
+          : j.site === 'linkedin'
+            ? 'bg-sky-50 text-sky-700 border-sky-200'
+            : 'bg-indigo-50 text-indigo-700 border-indigo-200';
+
+        return `<tr class="hover:bg-slate-50/80">
+          <td class="py-3 px-3">
+            <div class="font-semibold text-slate-900">${j.title}</div>
+            <div class="text-xs text-slate-500">${j.company}${j.location ? ' · ' + j.location : ''}</div>
+            <div class="text-[11px] font-medium text-blue-600 mt-0.5">${j.industry}</div>
+          </td>
+          <td class="py-3 px-3 text-xs font-semibold text-slate-700 whitespace-nowrap">${j.year}</td>
+          <td class="py-3 px-3">
+            <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium border ${siteBadge}">${j.site}</span>
+          </td>
+          <td class="py-3 px-3 text-xs font-medium text-slate-700 whitespace-nowrap">${j.seniority.replace(' / Unspecified', '')}</td>
+          <td class="py-3 px-3 text-xs text-slate-600 whitespace-nowrap">${j.setup}</td>
+          <td class="py-3 px-3">${wsPills}${extra}</td>
+          <td class="py-3 px-3 text-right text-xs font-semibold text-slate-800 whitespace-nowrap">${salaryText}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. CSV Import & Export Handlers
+    // =========================================================================
+    function loadCSVFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const parsed = parseCSV(String(e.target.result || ''));
+        if (!parsed.length) {
+          showToast('Could not parse any rows from that CSV file.', 'error');
+          return;
+        }
+        if (!('title' in parsed[0]) && !('description' in parsed[0])) {
+          showToast('Please upload a raw ds_jobs_*.csv export containing title and description columns.', 'error');
+          return;
+        }
+        rawJobs = enrichJobs(parsed);
+        isSampleMode = false;
+        selectedWorkstream = null;
+        document.getElementById('dataBadge').textContent = `Uploaded: ${file.name} (${rawJobs.length})`;
+        document.getElementById('dataBadge').className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800';
+        document.getElementById('resetSampleBtn').classList.remove('hidden');
+        populateFilterOptions();
+        updateWorkstreamBanner();
+        renderAll();
+        showToast(`Loaded ${rawJobs.length} job postings from ${file.name}.`, 'success');
+      };
+      reader.readAsText(file);
+    }
+
+    function exportMatrixCSV() {
+      const jobs = getFilteredJobs({ includeWorkstream: false, includeYear: true });
+      if (!jobs.length) {
+        showToast('No filtered postings to export.', 'error');
+        return;
+      }
+      const tiers = SENIORITY_ORDER.filter((t) => jobs.some((j) => j.seniority === t));
+      const years = [...new Set(jobs.map((j) => j.year))].sort((a, b) => a - b);
+      const header = ['Workstream', 'Overall_%', ...years.map((y) => `Year_${y}_%`), ...tiers.map((t) => `${t}_%`)];
+      const lines = [header.join(',')];
+
+      WORKSTREAM_TAXONOMY.forEach(([ws]) => {
+        const ov = ((jobs.filter((j) => j.workstreams.includes(ws)).length / jobs.length) * 100).toFixed(1);
+        const yrVals = years.map((y) => {
+          const list = jobs.filter((j) => j.year === y);
+          return list.length ? ((list.filter((j) => j.workstreams.includes(ws)).length / list.length) * 100).toFixed(1) : '0.0';
+        });
+        const tierVals = tiers.map((t) => {
+          const list = jobs.filter((j) => j.seniority === t);
+          return list.length ? ((list.filter((j) => j.workstreams.includes(ws)).length / list.length) * 100).toFixed(1) : '0.0';
+        });
+        lines.push([`"${ws}"`, ov, ...yrVals, ...tierVals].join(','));
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'workstreams_by_year_and_seniority.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported Workstream × Year & Seniority matrix CSV.', 'success');
+    }
+
+    // =========================================================================
+    // 6. Initialization & Event Listeners
+    // =========================================================================
+    function initSample() {
+      rawJobs = enrichJobs(SAMPLE_JOBS);
+      isSampleMode = true;
+      selectedWorkstream = null;
+      document.getElementById('dataBadge').textContent = 'Sample Data (2024–2026)';
+      document.getElementById('dataBadge').className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800';
+      document.getElementById('resetSampleBtn').classList.add('hidden');
+      populateFilterOptions();
+      updateWorkstreamBanner();
+      renderAll();
+    }
+
+    document.getElementById('csvUploadInput').addEventListener('change', (e) => {
+      loadCSVFile(e.target.files[0]);
+      e.target.value = '';
+    });
+
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('drop-active');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drop-active'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('drop-active');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        loadCSVFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    ['filterYear', 'filterIndustry', 'filterSite', 'filterSeniority', 'filterSetup', 'filterCategory'].forEach((id) => {
+      document.getElementById(id).addEventListener('change', renderAll);
+    });
+    document.getElementById('searchInput').addEventListener('input', renderAll);
+
+    document.getElementById('yoyModeWorkstreamsBtn').addEventListener('click', () => {
+      yoyMode = 'workstreams';
+      document.getElementById('yoyModeWorkstreamsBtn').className = 'px-3 py-1 rounded-md text-xs font-semibold bg-white text-blue-700 shadow-sm transition';
+      document.getElementById('yoyModeSkillsBtn').className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+      renderAll();
+    });
+
+    document.getElementById('yoyModeSkillsBtn').addEventListener('click', () => {
+      yoyMode = 'skills';
+      document.getElementById('yoyModeSkillsBtn').className = 'px-3 py-1 rounded-md text-xs font-semibold bg-white text-blue-700 shadow-sm transition';
+      document.getElementById('yoyModeWorkstreamsBtn').className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+      renderAll();
+    });
+
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+      document.getElementById('filterYear').value = 'ALL';
+      document.getElementById('filterIndustry').value = 'ALL';
+      document.getElementById('filterSite').value = 'ALL';
+      document.getElementById('filterSeniority').value = 'ALL';
+      document.getElementById('filterSetup').value = 'ALL';
+      document.getElementById('filterCategory').value = 'ALL';
+      document.getElementById('searchInput').value = '';
+      selectedWorkstream = null;
+      updateWorkstreamBanner();
+      renderAll();
+    });
+
+    document.getElementById('clearWorkstreamBtn').addEventListener('click', () => {
+      selectedWorkstream = null;
+      updateWorkstreamBanner();
+      renderAll();
+    });
+
+    document.getElementById('exportSummaryBtn').addEventListener('click', exportMatrixCSV);
+    document.getElementById('resetSampleBtn').addEventListener('click', initSample);
+    document.getElementById('toastCloseBtn').addEventListener('click', () => {
+      document.getElementById('toastBanner').classList.add('hidden');
+    });
+
+    window.addEventListener('DOMContentLoaded', initSample);
+  </script>
+</body>
+</html>

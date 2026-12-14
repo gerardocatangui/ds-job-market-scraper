@@ -1,0 +1,141 @@
+industry,workstream,mentions,industry_total,share_pct
+"BPO, Consulting & Shared Services","EDA, Reporting & BI",36,81,44.4
+"BPO, Consulting & Shared Services",Data Pipelines & Engineering,11,81,13.6
+"BPO, Consulting & Shared Services",Experimentation & Causal Analysis,2,81,2.5
+"BPO, Consulting & Shared Services",Predictive Modeling & Classical ML,13,81,16.0
+"BPO, Consulting & Shared Services","Deep Learning, NLP & Vision",3,81,3.7
+"BPO, Consulting & Shared Services","GenAI, LLMs & Agentic AI",16,81,19.8
+"BPO, Consulting & Shared Services",MLOps & Production Deployment,13,81,16.0
+"BPO, Consulting & Shared Services",Business Strategy & Stakeholder Partnering,52,81,64.2
+"BPO, Consulting & Shared Services","Leadership, Mentorship & Governance",39,81,48.1
+"BPO, Consulting & Shared Services","Data Strategy, Governance & Transformation",38,81,46.9
+"Banking, Finance & FinTech","EDA, Reporting & BI",33,85,38.8
+"Banking, Finance & FinTech",Data Pipelines & Engineering,18,85,21.2
+"Banking, Finance & FinTech",Experimentation & Causal Analysis,7,85,8.2
+"Banking, Finance & FinTech",Predictive Modeling & Classical ML,25,85,29.4
+"Banking, Finance & FinTech","Deep Learning, NLP & Vision",4,85,4.7
+"Banking, Finance & FinTech","GenAI, LLMs & Agentic AI",26,85,30.6
+"Banking, Finance & FinTech",MLOps & Production Deployment,17,85,20.0
+"Banking, Finance & FinTech",Business Strategy & Stakeholder Partnering,54,85,63.5
+"Banking, Finance & FinTech","Leadership, Mentorship & Governance",37,85,43.5
+"Banking, Finance & FinTech","Data Strategy, Governance & Transformation",37,85,43.5
+Business Support Services,"EDA, Reporting & BI",1,3,33.3
+Business Support Services,Data Pipelines & Engineering,2,3,66.7
+Business Support Services,Experimentation & Causal Analysis,0,3,0.0
+Business Support Services,Predictive Modeling & Classical ML,1,3,33.3
+Business Support Services,"Deep Learning, NLP & Vision",0,3,0.0
+Business Support Services,"GenAI, LLMs & Agentic AI",0,3,0.0
+Business Support Services,MLOps & Production Deployment,0,3,0.0
+Business Support Services,Business Strategy & Stakeholder Partnering,0,3,0.0
+Business Support Services,"Leadership, Mentorship & Governance",0,3,0.0
+Business Support Services,"Data Strategy, Governance & Transformation",1,3,33.3
+E-Commerce & Retail,"EDA, Reporting & BI",19,31,61.3
+E-Commerce & Retail,Data Pipelines & Engineering,5,31,16.1
+E-Commerce & Retail,Experimentation & Causal Analysis,2,31,6.5
+E-Commerce & Retail,Predictive Modeling & Classical ML,1,31,3.2
+E-Commerce & Retail,"Deep Learning, NLP & Vision",1,31,3.2
+E-Commerce & Retail,"GenAI, LLMs & Agentic AI",2,31,6.5
+E-Commerce & Retail,MLOps & Production Deployment,1,31,3.2
+E-Commerce & Retail,Business Strategy & Stakeholder Partnering,15,31,48.4
+E-Commerce & Retail,"Leadership, Mentorship & Governance",9,31,29.0
+E-Commerce & Retail,"Data Strategy, Governance & Transformation",9,31,29.0
+"Energy, Utilities & Manufacturing","EDA, Reporting & BI",20,33,60.6
+"Energy, Utilities & Manufacturing",Data Pipelines & Engineering,12,33,36.4
+"Energy, Utilities & Manufacturing",Experimentation & Causal Analysis,2,33,6.1
+"Energy, Utilities & Manufacturing",Predictive Modeling & Classical ML,9,33,27.3
+"Energy, Utilities & Manufacturing","Deep Learning, NLP & Vision",2,33,6.1
+"Energy, Utilities & Manufacturing","GenAI, LLMs & Agentic AI",8,33,24.2
+"Energy, Utilities & Manufacturing",MLOps & Production Deployment,3,33,9.1
+"Energy, Utilities & Manufacturing",Business Strategy & Stakeholder Partnering,23,33,69.7
+"Energy, Utilities & Manufacturing","Leadership, Mentorship & Governance",18,33,54.5
+"Energy, Utilities & Manufacturing","Data Strategy, Governance & Transformation",18,33,54.5
+"Government, Education & Non-Profit","EDA, Reporting & BI",3,5,60.0
+"Government, Education & Non-Profit",Data Pipelines & Engineering,2,5,40.0
+"Government, Education & Non-Profit",Experimentation & Causal Analysis,0,5,0.0
+"Government, Education & Non-Profit",Predictive Modeling & Classical ML,1,5,20.0
+"Government, Education & Non-Profit","Deep Learning, NLP & Vision",0,5,0.0
+"Government, Education & Non-Profit","GenAI, LLMs & Agentic AI",2,5,40.0
+"Government, Education & Non-Profit",MLOps & Production Deployment,1,5,20.0
+"Government, Education & Non-Profit",Business Strategy & Stakeholder Partnering,3,5,60.0
+"Government, Education & Non-Profit","Leadership, Mentorship & Governance",1,5,20.0
+"Government, Education & Non-Profit","Data Strategy, Governance & Transformation",1,5,20.0
+Healthcare & Pharma,"EDA, Reporting & BI",7,19,36.8
+Healthcare & Pharma,Data Pipelines & Engineering,3,19,15.8
+Healthcare & Pharma,Experimentation & Causal Analysis,0,19,0.0
+Healthcare & Pharma,Predictive Modeling & Classical ML,3,19,15.8
+Healthcare & Pharma,"Deep Learning, NLP & Vision",1,19,5.3
+Healthcare & Pharma,"GenAI, LLMs & Agentic AI",3,19,15.8
+Healthcare & Pharma,MLOps & Production Deployment,1,19,5.3
+Healthcare & Pharma,Business Strategy & Stakeholder Partnering,12,19,63.2
+Healthcare & Pharma,"Leadership, Mentorship & Governance",7,19,36.8
+Healthcare & Pharma,"Data Strategy, Governance & Transformation",8,19,42.1
+"Logistics, Supply Chain & Mobility","EDA, Reporting & BI",10,21,47.6
+"Logistics, Supply Chain & Mobility",Data Pipelines & Engineering,5,21,23.8
+"Logistics, Supply Chain & Mobility",Experimentation & Causal Analysis,1,21,4.8
+"Logistics, Supply Chain & Mobility",Predictive Modeling & Classical ML,1,21,4.8
+"Logistics, Supply Chain & Mobility","Deep Learning, NLP & Vision",0,21,0.0
+"Logistics, Supply Chain & Mobility","GenAI, LLMs & Agentic AI",5,21,23.8
+"Logistics, Supply Chain & Mobility",MLOps & Production Deployment,5,21,23.8
+"Logistics, Supply Chain & Mobility",Business Strategy & Stakeholder Partnering,15,21,71.4
+"Logistics, Supply Chain & Mobility","Leadership, Mentorship & Governance",12,21,57.1
+"Logistics, Supply Chain & Mobility","Data Strategy, Governance & Transformation",4,21,19.0
+Other / Unspecified,"EDA, Reporting & BI",9,37,24.3
+Other / Unspecified,Data Pipelines & Engineering,2,37,5.4
+Other / Unspecified,Experimentation & Causal Analysis,0,37,0.0
+Other / Unspecified,Predictive Modeling & Classical ML,2,37,5.4
+Other / Unspecified,"Deep Learning, NLP & Vision",0,37,0.0
+Other / Unspecified,"GenAI, LLMs & Agentic AI",2,37,5.4
+Other / Unspecified,MLOps & Production Deployment,0,37,0.0
+Other / Unspecified,Business Strategy & Stakeholder Partnering,3,37,8.1
+Other / Unspecified,"Leadership, Mentorship & Governance",1,37,2.7
+Other / Unspecified,"Data Strategy, Governance & Transformation",8,37,21.6
+Other Industry,"EDA, Reporting & BI",0,1,0.0
+Other Industry,Data Pipelines & Engineering,0,1,0.0
+Other Industry,Experimentation & Causal Analysis,0,1,0.0
+Other Industry,Predictive Modeling & Classical ML,0,1,0.0
+Other Industry,"Deep Learning, NLP & Vision",0,1,0.0
+Other Industry,"GenAI, LLMs & Agentic AI",0,1,0.0
+Other Industry,MLOps & Production Deployment,0,1,0.0
+Other Industry,Business Strategy & Stakeholder Partnering,1,1,100.0
+Other Industry,"Leadership, Mentorship & Governance",0,1,0.0
+Other Industry,"Data Strategy, Governance & Transformation",0,1,0.0
+"Real Estate, Hospitality & Travel","EDA, Reporting & BI",0,1,0.0
+"Real Estate, Hospitality & Travel",Data Pipelines & Engineering,0,1,0.0
+"Real Estate, Hospitality & Travel",Experimentation & Causal Analysis,0,1,0.0
+"Real Estate, Hospitality & Travel",Predictive Modeling & Classical ML,0,1,0.0
+"Real Estate, Hospitality & Travel","Deep Learning, NLP & Vision",0,1,0.0
+"Real Estate, Hospitality & Travel","GenAI, LLMs & Agentic AI",0,1,0.0
+"Real Estate, Hospitality & Travel",MLOps & Production Deployment,0,1,0.0
+"Real Estate, Hospitality & Travel",Business Strategy & Stakeholder Partnering,1,1,100.0
+"Real Estate, Hospitality & Travel","Leadership, Mentorship & Governance",1,1,100.0
+"Real Estate, Hospitality & Travel","Data Strategy, Governance & Transformation",0,1,0.0
+Staffing and Recruiting,"EDA, Reporting & BI",0,1,0.0
+Staffing and Recruiting,Data Pipelines & Engineering,0,1,0.0
+Staffing and Recruiting,Experimentation & Causal Analysis,0,1,0.0
+Staffing and Recruiting,Predictive Modeling & Classical ML,0,1,0.0
+Staffing and Recruiting,"Deep Learning, NLP & Vision",0,1,0.0
+Staffing and Recruiting,"GenAI, LLMs & Agentic AI",1,1,100.0
+Staffing and Recruiting,MLOps & Production Deployment,1,1,100.0
+Staffing and Recruiting,Business Strategy & Stakeholder Partnering,0,1,0.0
+Staffing and Recruiting,"Leadership, Mentorship & Governance",1,1,100.0
+Staffing and Recruiting,"Data Strategy, Governance & Transformation",0,1,0.0
+"Tech, SaaS & AI","EDA, Reporting & BI",21,57,36.8
+"Tech, SaaS & AI",Data Pipelines & Engineering,12,57,21.1
+"Tech, SaaS & AI",Experimentation & Causal Analysis,2,57,3.5
+"Tech, SaaS & AI",Predictive Modeling & Classical ML,9,57,15.8
+"Tech, SaaS & AI","Deep Learning, NLP & Vision",2,57,3.5
+"Tech, SaaS & AI","GenAI, LLMs & Agentic AI",11,57,19.3
+"Tech, SaaS & AI",MLOps & Production Deployment,12,57,21.1
+"Tech, SaaS & AI",Business Strategy & Stakeholder Partnering,27,57,47.4
+"Tech, SaaS & AI","Leadership, Mentorship & Governance",19,57,33.3
+"Tech, SaaS & AI","Data Strategy, Governance & Transformation",16,57,28.1
+Telecom & Media,"EDA, Reporting & BI",13,24,54.2
+Telecom & Media,Data Pipelines & Engineering,8,24,33.3
+Telecom & Media,Experimentation & Causal Analysis,2,24,8.3
+Telecom & Media,Predictive Modeling & Classical ML,8,24,33.3
+Telecom & Media,"Deep Learning, NLP & Vision",1,24,4.2
+Telecom & Media,"GenAI, LLMs & Agentic AI",10,24,41.7
+Telecom & Media,MLOps & Production Deployment,5,24,20.8
+Telecom & Media,Business Strategy & Stakeholder Partnering,14,24,58.3
+Telecom & Media,"Leadership, Mentorship & Governance",14,24,58.3
+Telecom & Media,"Data Strategy, Governance & Transformation",8,24,33.3

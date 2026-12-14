@@ -1,0 +1,43 @@
+year,category,skill,mentions,share_pct,year_total
+2026,Languages,Python,102,25.6,471
+2026,Languages,SQL,89,22.3,471
+2026,Languages,R,76,19.0,471
+2026,GenAI & LLMs,LLMs / Generative AI,74,18.5,471
+2026,BI & Visualization,Excel,73,18.3,471
+2026,Cloud & MLOps,Git / CI-CD,66,16.5,471
+2026,Cloud & MLOps,Azure,52,13.0,471
+2026,GenAI & LLMs,AI Agents,51,12.8,471
+2026,Cloud & MLOps,AWS,48,12.0,471
+2026,BI & Visualization,Power BI,48,12.0,471
+2026,Cloud & MLOps,GCP,31,7.8,471
+2026,Data Engineering & Warehouses,ETL / Data Pipelines,30,7.5,471
+2026,Cloud & MLOps,Docker,29,7.3,471
+2026,GenAI & LLMs,Fine-Tuning / Prompt Eng.,28,7.0,471
+2026,Cloud & MLOps,FastAPI / APIs,27,6.8,471
+2026,GenAI & LLMs,RAG,27,6.8,471
+2026,Cloud & MLOps,Kubernetes,23,5.8,471
+2026,BI & Visualization,Tableau,19,4.8,471
+2026,GenAI & LLMs,Vector Databases,18,4.5,471
+2026,Cloud & MLOps,MLOps / MLflow,15,3.8,471
+2026,Data Engineering & Warehouses,Databricks,14,3.5,471
+2026,GenAI & LLMs,LangChain / LlamaIndex,14,3.5,471
+2026,ML & Statistical Modeling,Time Series / Forecasting,14,3.5,471
+2026,ML & Statistical Modeling,TensorFlow / Keras,13,3.3,471
+2026,ML & Statistical Modeling,PyTorch,12,3.0,471
+2026,Data Engineering & Warehouses,Snowflake,11,2.8,471
+2026,ML & Statistical Modeling,A/B Testing / Experimentation,10,2.5,471
+2026,Languages,Java,10,2.5,471
+2026,ML & Statistical Modeling,Scikit-learn,10,2.5,471
+2026,Data Engineering & Warehouses,Spark / PySpark,10,2.5,471
+2026,BI & Visualization,Looker,9,2.3,471
+2026,ML & Statistical Modeling,NLP,9,2.3,471
+2026,Languages,Bash / Shell,7,1.8,471
+2026,GenAI & LLMs,Hugging Face,4,1.0,471
+2026,Data Engineering & Warehouses,BigQuery,3,0.8,471
+2026,ML & Statistical Modeling,Computer Vision,3,0.8,471
+2026,Data Engineering & Warehouses,Airflow,2,0.5,471
+2026,Languages,C++,2,0.5,471
+2026,Data Engineering & Warehouses,Kafka,2,0.5,471
+2026,Languages,Scala,1,0.3,471
+2026,Data Engineering & Warehouses,dbt,1,0.3,471
+2026,ML & Statistical Modeling,XGBoost / LightGBM,0,0.0,471

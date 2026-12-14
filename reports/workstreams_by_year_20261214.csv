@@ -1,0 +1,11 @@
+year,workstream,mentions,year_total,share_pct
+2026,"EDA, Reporting & BI",172,399,43.1
+2026,Data Pipelines & Engineering,80,399,20.1
+2026,Experimentation & Causal Analysis,18,399,4.5
+2026,Predictive Modeling & Classical ML,73,399,18.3
+2026,"Deep Learning, NLP & Vision",14,399,3.5
+2026,"GenAI, LLMs & Agentic AI",86,399,21.6
+2026,MLOps & Production Deployment,59,399,14.8
+2026,Business Strategy & Stakeholder Partnering,220,399,55.1
+2026,"Leadership, Mentorship & Governance",159,399,39.8
+2026,"Data Strategy, Governance & Transformation",148,399,37.1
