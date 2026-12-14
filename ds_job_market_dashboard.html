@@ -269,6 +269,7 @@
     </section>
   </main>
 
+  <script src="data/snapshots/ds_jobs_combined_latest.js"></script>
   <script>
     // =========================================================================
     // 1. Taxonomies (mirrors ds_trend_analyzer.py)
@@ -298,6 +299,7 @@
       ['MLOps & Production Deployment', /\b(?:mlops\b|productioni[sz]\w*|deploy\w*\s+(?:predictive\s+|ml\s+|machine\s+learning\s+)?models?|model\s+deployment|model\s+serving|model\s+monitoring|data\s+drift|model\s+drift|ci\/cd|scalable\s+ml|inference\s+pipelines?|real[- ]time\s+scoring|containeri[sz]\w*|api\s+integration)/i],
       ['Business Strategy & Stakeholder Partnering', /\b(?:stakeholders?|business\s+problems?|business\s+impact|business\s+cases?|roi\b|product\s+roadmaps?|ml\s+roadmaps?|ai\s+strategy|cross[- ]functional|executive\s+presentations?|storytelling|translate\s+business|decision[- ]making)/i],
       ['Leadership, Mentorship & Governance', /\b(?:mentor\w*|coaching|code\s+reviews?|design\s+reviews?|technical\s+leadership|lead\s+a\s+team|manage\s+a\s+team|people\s+management|hiring|best\s+practices|ai\s+governance|model\s+risk|responsible\s+ai|ethical\s+ai|architecture\s+standards)/i],
+      ['Data Strategy, Governance & Transformation', /\b(?:data\s+governance|data\s+strategy|data\s+quality|data\s+stewardship|metadata|data\s+catalog|digital\s+transformation|ai\s+transformation|innovation|change\s+management|operating\s+model|enterprise\s+data|data\s+literacy)/i],
     ];
 
     const SKILL_TAXONOMY = [
@@ -1017,15 +1019,14 @@
     // =========================================================================
     // 5. CSV Import & Export Handlers
     // =========================================================================
-    function loadCSVText(csvText, sourceLabel) {
-      const parsed = parseCSV(String(csvText || ''));
-      if (!parsed.length) {
+    function loadJobRecords(records, sourceLabel) {
+      if (!Array.isArray(records) || !records.length) {
         return false;
       }
-      if (!('title' in parsed[0]) && !('description' in parsed[0])) {
+      if (!('title' in records[0]) && !('description' in records[0])) {
         return false;
       }
-      rawJobs = enrichJobs(parsed);
+      rawJobs = enrichJobs(records);
       isSampleMode = false;
       selectedWorkstream = null;
       document.getElementById('dataBadge').textContent = `${sourceLabel} (${rawJobs.length})`;
@@ -1035,6 +1036,11 @@
       updateWorkstreamBanner();
       renderAll();
       return true;
+    }
+
+    function loadCSVText(csvText, sourceLabel) {
+      const parsed = parseCSV(String(csvText || ''));
+      return loadJobRecords(parsed, sourceLabel);
     }
 
     function loadCSVFile(file) {
@@ -1173,16 +1179,24 @@
 
     async function initDashboard() {
       const csvPath = 'data/snapshots/ds_jobs_combined_20261214.csv';
-      try {
-        const resp = await fetch(csvPath);
-        if (resp.ok) {
-          const text = await resp.text();
-          if (loadCSVText(text, 'Live DB: ds_jobs_combined_20261214.csv')) {
-            return;
+      if (window.location.protocol !== 'file:') {
+        try {
+          const resp = await fetch(csvPath);
+          if (resp.ok) {
+            const text = await resp.text();
+            if (loadCSVText(text, 'Live DB: ds_jobs_combined_20261214.csv')) {
+              return;
+            }
           }
+        } catch (err) {
+          // Fall through to offline preloaded bundle
         }
-      } catch (err) {
-        // Fallback to embedded sample data when opened locally over file://
+      }
+      if (Array.isArray(window.DS_JOBS_PRELOADED) && window.DS_JOBS_PRELOADED.length) {
+        const metaName = (window.DS_JOBS_PRELOADED_META && window.DS_JOBS_PRELOADED_META.filename) || 'ds_jobs_combined_latest.js';
+        if (loadJobRecords(window.DS_JOBS_PRELOADED, `Live DB: ${metaName}`)) {
+          return;
+        }
       }
       initSample();
     }

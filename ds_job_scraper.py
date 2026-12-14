@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import inspect
+import json
 import logging
 import random
 import re
@@ -675,7 +676,7 @@ def backfill_historical_files(
 
 
 def export_combined_csv(db_path: Path, export_dir: Path, min_year: int | None = None) -> Path:
-    """Export the full deduplicated SQLite database to a single CSV for the dashboard."""
+    """Export the full deduplicated SQLite database to a single CSV and offline JS bundle for the dashboard."""
     conn = sqlite3.connect(db_path)
     query = "SELECT * FROM jobs"
     params: tuple = ()
@@ -691,6 +692,52 @@ def export_combined_csv(db_path: Path, export_dir: Path, min_year: int | None = 
     out_csv = export_dir / f"ds_jobs_combined_{stamp}.csv"
     df.to_csv(out_csv, index=False, encoding="utf-8-sig")
     logger.info("Exported %d combined rows to %s", len(df), out_csv)
+
+    js_cols = [
+        ("year", "year"),
+        ("date_posted", "date_posted"),
+        ("industry", "industry"),
+        ("company_industry_raw", "company_industry"),
+        ("site", "site"),
+        ("role_category", "role_category"),
+        ("region", "region"),
+        ("title", "title"),
+        ("company", "company"),
+        ("location", "location"),
+        ("is_remote", "is_remote"),
+        ("min_amount", "min_amount"),
+        ("max_amount", "max_amount"),
+        ("currency", "currency"),
+        ("interval", "interval"),
+        ("description", "description"),
+    ]
+    records: list[dict[str, object]] = []
+    for row in df.to_dict(orient="records"):
+        rec: dict[str, object] = {}
+        for src_col, dst_col in js_cols:
+            val = row.get(src_col)
+            if val is None or pd.isna(val):
+                rec[dst_col] = None
+            elif src_col in {"year", "is_remote"}:
+                rec[dst_col] = int(val)
+            elif src_col in {"min_amount", "max_amount"}:
+                rec[dst_col] = float(val)
+            else:
+                rec[dst_col] = str(val)
+        records.append(rec)
+
+    def _safe_js_json(obj: object) -> str:
+        raw = json.dumps(obj, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+        return raw.replace("</", "<\\/").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+
+    out_js = export_dir / "ds_jobs_combined_latest.js"
+    meta = {"filename": out_csv.name, "count": len(df)}
+    js_payload = (
+        f"window.DS_JOBS_PRELOADED={_safe_js_json(records)};\n"
+        f"window.DS_JOBS_PRELOADED_META={_safe_js_json(meta)};\n"
+    )
+    out_js.write_text(js_payload, encoding="utf-8")
+    logger.info("Exported offline JS bundle (%d rows) to %s", len(df), out_js)
     return out_csv
 
 
